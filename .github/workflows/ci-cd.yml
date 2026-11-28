@@ -11,14 +11,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Start Shore MongoDB, Ship DB & Toxiproxy Satellite Simulator
         run: docker compose up -d --wait
 
-      - name: Run Deterministic Hash & 600ms Satellite Chaos SLA Tests
+      - name: Install Test Dependencies & Run 600ms Satellite Chaos SLA Tests
         run: |
-          docker exec merkle-sync-worker pytest -v test_sla.py
+          docker exec merkle-sync-worker pip install --no-cache-dir -r requirements.txt
+          docker exec merkle-sync-worker python -m pytest -v test_sla.py
 
       - name: Simulated Dual-Target Canary Deployment (Shore Cloud + Ship K3s Edge)
         if: success() && github.ref == 'refs/heads/main'
