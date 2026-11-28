@@ -1,0 +1,14 @@
+Issue Type,Summary,Epic,Assignee Role,Sprint,Duration (Days),Priority,Acceptance Criteria
+Epic,Phase 1: Foundation & Discovery,MVP Delivery,Lead Architect,Sprint 1,10,Highest,Canonical schemas and baseline KPIs signed off
+Story,Define Canonical JSON & SHA-256 Hashing Spec,Phase 1: Foundation & Discovery,Backend Engineer 1,Sprint 1,3,High,Identical payloads in different key orders yield identical SHA-256
+Story,Design Unified OpenTelemetry Error Taxonomy,Phase 1: Foundation & Discovery,SRE Engineer,Sprint 1,3,High,ERR-FIN-001 and ERR-KYC-002 schemas approved
+Story,Provision Shore & Ship K3s/Docker Environments,Phase 1: Foundation & Discovery,SRE Engineer,Sprint 1,4,High,mTLS tunnel verified over 600ms satellite simulator
+Epic,Phase 2: Core Sync & Merkle Engine,MVP Delivery,Backend Engineer 1,Sprint 2,10,Highest,3-minute Merkle diff engine running end-to-end
+Story,Build MongoDB Change Stream & Oracle CDC Workers,Phase 2: Core Sync & Merkle Engine,Backend Engineer 1,Sprint 2,5,Highest,Captures 20k deltas in < 10 seconds
+Story,Implement 3-Tier Merkle Tree Diff & Idempotent Replay,Phase 2: Core Sync & Merkle Engine,Backend Engineer 2,Sprint 2,5,Highest,Bandwidth usage verified < 1.5 MB per 5-min window
+Epic,Phase 3: Unified Observability & Alerting,MVP Delivery,SRE Engineer,Sprint 3,10,High,Single-pane Grafana dashboard live
+Story,Deploy Edge & Shore OTel Collectors,Phase 3: Unified Observability & Alerting,SRE Engineer,Sprint 3,4,High,Logs from Mongo/Oracle/Couchbase unified via correlation_id
+Story,Configure PagerDuty/Slack Alerts & Readiness UI,Phase 3: Unified Observability & Alerting,Backend Engineer 2,Sprint 3,6,Medium,03:00 AM synthetic gate triggers actionable diff payload
+Epic,Phase 4: Shadow Mode & Go-Live,MVP Delivery,QA Engineer,Sprint 4,10,Highest,Zero critical defects across 2 live pilot voyages
+Story,Execute Satellite Chaos & Load Testing (Toxiproxy),Phase 4: Shadow Mode & Go-Live,QA Engineer,Sprint 4,5,Highest,Passes 600ms RTT & 2% packet loss within 180s SLA
+Story,Run 2-Voyage Shadow Mode & Production Cutover,Phase 4: Shadow Mode & Go-Live,Lead Architect,Sprint 4,5,Highest,100% parity with legacy scripts in < 3 mins

@@ -1,0 +1,50 @@
+services:
+  shore-mongodb:
+    image: mongo:7.0
+    container_name: shore-mongodb
+    ports:
+      - "27017:27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  ship-db:
+    image: postgres:16-alpine
+    container_name: ship-db
+    environment:
+      POSTGRES_USER: ship_ops
+      POSTGRES_PASSWORD: ship_password
+      POSTGRES_DB: embarkation_ship
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ship_ops -d embarkation_ship"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  satellite-toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.9.0
+    container_name: satellite-toxiproxy
+    ports:
+      - "8474:8474" # Toxiproxy Control API
+      - "15432:15432" # Proxied Ship DB Port (Simulates Satellite WAN)
+    depends_on:
+      ship-db:
+        condition: service_healthy
+
+  merkle-sync-worker:
+    image: python:3.11-slim
+    container_name: merkle-sync-worker
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: >
+      sh -c "pip install --no-cache-dir -r requirements.txt && tail -f /dev/null"
+    depends_on:
+      shore-mongodb:
+        condition: service_healthy
+      satellite-toxiproxy:
+        condition: service_started

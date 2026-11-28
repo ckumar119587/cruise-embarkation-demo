@@ -1,0 +1,32 @@
+name: Embarkation Sync CI/CD & Satellite SLA Gate
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  satellite-sla-verification:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Start Shore MongoDB, Ship DB & Toxiproxy Satellite Simulator
+        run: docker compose up -d --wait
+
+      - name: Run Deterministic Hash & 600ms Satellite Chaos SLA Tests
+        run: |
+          docker exec merkle-sync-worker pytest -v test_sla.py
+
+      - name: Simulated Dual-Target Canary Deployment (Shore Cloud + Ship K3s Edge)
+        if: success() && github.ref == 'refs/heads/main'
+        run: |
+          echo "Packaging Shore Merkle Coordinator image..."
+          echo "Packaging lightweight Ship Edge Validator (K3s) delta image..."
+          echo "Publishing signed manifest to GitOps Fleet Controller (Pilot Vessel Ready)."
+
+      - name: Tear Down Sandbox
+        if: always()
+        run: docker compose down -v
