@@ -1,4 +1,4 @@
-﻿import { sha256 } from '@noble/hashes/sha256'
+import { sha256 } from '@noble/hashes/sha256'
 import { md5 } from '@noble/hashes/legacy'
 import { bytesToHex } from '@noble/hashes/utils'
 
@@ -74,7 +74,7 @@ function check(s, now, heal) {
 }
 function repairEvent(s, i, now) {
   const elapsed = Math.max(0, (now - s.issues[i].since) / 1000)
-  return event(now, 'Ship Oracle', 'OK', s.shore[i].id + ' · replay verified in ' + elapsed.toFixed(1) + 's · ' + (elapsed < 180 ? 'within 3-min SLA' : '3-min SLA exceeded'))
+  return event(now, 'Ship Oracle', 'OK', s.shore[i].id + ' · replay verified in ' + elapsed.toFixed(1) + 's · ' + (elapsed < 180 ? 'within 3-min SLA' : '3-min SLA exceeded'), { repairedIndex: Number(i) })
 }
 export function reducer(s, a) {
   const now = a.now
@@ -95,14 +95,14 @@ export function reducer(s, a) {
       return { ...s, ship, shore, events: append(s, [event(now, 'Shore MongoDB', 'INFO', 'Settlement scenario reset · both folios settled on shore and ship')]) }
     }
     case 'toggle': {
-      if (s.online) return { ...s, online: false, events: append(s, [event(now, 'Couchbase', 'WARN', 'Satellite offline · store-and-forward enabled')]) }
-      return check({ ...s, online: true, buffer: [], events: append(s, [event(now, 'Couchbase', 'INFO', 'Link restored · replayed ' + s.buffer.length + ' buffered events')]) }, now, true)
+      if (s.online) return { ...s, online: false, events: append(s, [event(now, 'Edge RocksDB', 'WARN', 'Satellite offline · store-and-forward enabled')]) }
+      return check({ ...s, online: true, buffer: [], events: append(s, [event(now, 'Edge RocksDB', 'INFO', 'Link restored · replayed ' + s.buffer.length + ' buffered events')]) }, now, true)
     }
     case 'tick': {
       const tick = s.tick + 1
       if (!s.online) {
         if (tick % 3) return { ...s, tick }
-        return { ...s, tick, buffer: [...s.buffer, { time: now, kind: 'edge checkpoint' }], events: append(s, [event(now, 'Couchbase', 'INFO', 'Edge checkpoint queued · waiting for satellite uplink')]) }
+        return { ...s, tick, buffer: [...s.buffer, { time: now, kind: 'edge checkpoint' }], events: append(s, [event(now, 'Edge RocksDB', 'INFO', 'Edge checkpoint queued · waiting for satellite uplink')]) }
       }
       if (s.seconds <= 1) return check({ ...s, tick }, now, true)
       const events = tick % 15 ? s.events : append(s, [event(now, 'Couchbase', 'INFO', 'Edge heartbeat acknowledged · 600 ms RTT')])
